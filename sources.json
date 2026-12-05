@@ -53,6 +53,14 @@
           "minOSVersion": "17.0"
         }
       ]
+    },
+    {
+      "id": "kevin-github-sideload",
+      "type": "external",
+      "name": "Kevin's GitHub Sideload Source",
+      "description": "48 sideloadable iOS apps for SideStore/AltStore. Every IPA links directly to the upstream project's GitHub Release; no repacks or mirrors.",
+      "homepage": "https://kb01111.github.io/Sideload-Sources/",
+      "url": "https://kb01111.github.io/Sideload-Sources/source.json"
     }
   ]
 }
