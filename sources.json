@@ -53,6 +53,14 @@
           "minOSVersion": "17.0"
         }
       ]
+    },
+    {
+      "id": "taurus",
+      "type": "external",
+      "name": "Taurus",
+      "description": "Official iOS builds, published by the Taurus developers.",
+      "homepage": "https://gitlab.com/taurustweak/taurus",
+      "url": "https://gitlab.com/taurustweak/taurus/-/raw/main/altstore-source.json"
     }
   ]
 }

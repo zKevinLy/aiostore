@@ -30,6 +30,7 @@ Prefer to add them one by one? Copy a URL, then in Store open **Sources → +** 
 | [Spotube](https://spotube.cc) | Open-source, plugin-powered music streaming app. Official iOS builds, generated from GitHub releases. | Generated | `https://raw.githubusercontent.com/zKevinLy/aiostore/main/sources/spotube.json` |
 | [Nuvio](https://github.com/NuvioMedia/NuvioMobile) | Free, open-source media app. Official iOS builds, published by the Nuvio developers. | External | `https://raw.githubusercontent.com/NuvioMedia/NuvioMobile/refs/heads/cmp-rewrite/store.json` |
 | [YTKACE](https://github.com/itzzace/ytkace) | YouTube enhancer for iOS with SponsorBlock, background playback and downloads. Generated from GitHub releases. | Generated | `https://raw.githubusercontent.com/zKevinLy/aiostore/main/sources/ytkace.json` |
+| [Taurus](https://gitlab.com/taurustweak/taurus) | Official iOS builds, published by the Taurus developers. | External | `https://gitlab.com/taurustweak/taurus/-/raw/main/altstore-source.json` |
 <!-- sources:end -->
 
 Prefer a URL that only changes when a release is cut? Every release also attaches the files, e.g.
