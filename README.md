@@ -7,6 +7,9 @@ releases, this repo **generates** a source automatically and keeps it up to date
 
 Everything is plain JSON served from this repo. No servers, no Workers.
 
+The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
+let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
+
 ## Add everything at once
 
 In Store open **Sources → +** and paste:
@@ -96,6 +99,15 @@ one each device can run:
 If no release matches your rules, the build fails with a message instead of publishing an empty source, and the
 last good file is left alone.
 
+## What gets added
+
+This is a small list I stand behind, so additions are reviewed by hand and I may decline ones I can't vet.
+
+- **One app on GitHub:** open a PR with a `github` entry. It tracks the app's own releases, which keeps it easy to review.
+- **A developer's own source:** an `external` entry is fine when it comes from the app's developers.
+- **Large third-party collections:** sources that bundle dozens of apps, add apps automatically, or push their own
+  news and notifications aren't a fit for the default list. They'll belong in a custom catalog (below) once that exists.
+
 ## How it works
 
 | Workflow                                              | When                                         | What it does                                                                 |
@@ -106,6 +118,12 @@ last good file is left alone.
 
 Versions follow [Conventional Commits](https://www.conventionalcommits.org): `feat:` bumps the minor,
 `feat!:` the major, anything else the patch.
+
+## Roadmap
+
+**Custom catalogs (planned, not built yet).** Pick sources from this list, add your own, and get a single URL
+for your own catalog. The default `store.json` stays curated; catalogs are for everything else. Ideas and
+feedback are welcome in the issues.
 
 ## Develop
 
