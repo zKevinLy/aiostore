@@ -10,6 +10,9 @@ Everything is plain JSON served from this repo. No servers, no Workers.
 The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
 let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
 
+The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
+let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
+
 ## Add everything at once
 
 In Store open **Sources → +** and paste:
@@ -136,6 +139,12 @@ Versions follow [Conventional Commits](https://www.conventionalcommits.org): `fe
 for your own catalog. The default `store.json` stays curated; catalogs are for everything else. Ideas and
 feedback are welcome in the issues.
 
+## Roadmap
+
+**Custom catalogs (planned, not built yet).** Pick sources from this list, add your own, and get a single URL
+for your own catalog. The default `store.json` stays curated; catalogs are for everything else. Ideas and
+feedback are welcome in the issues.
+
 ## Develop
 
 Needs Node 22+. There are no dependencies to install.
@@ -163,3 +172,4 @@ If `main` is protected, allow `github-actions[bot]` to push to it, since *Update
 ## License
 
 [MIT](LICENSE)
+
