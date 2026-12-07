@@ -56,20 +56,11 @@
     },
     {
       "id": "taurus",
-      "type": "gitlab",
+      "type": "external",
       "name": "Taurus",
-      "description": "Spotify tweak with a Liquid Glass UI and built-in Premium. Generated from GitLab releases.",
-      "homepage": "https://gitlab.com/taurustweak/taurus",
-      "repo": "taurustweak/taurus",
-      "tagPattern": "^[vV]?(\\d+(?:\\.\\d+)+)$",
-      "app": {
-        "name": "Taurus",
-        "bundleIdentifier": "com.spotify.client",
-        "developerName": "Taurus",
-        "subtitle": "Spotify tweak",
-        "iconURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Spotify_App_Logo.svg/960px-Spotify_App_Logo.svg.png",
-        "category": "entertainment"
-      }
+      "description": "Spotify mod with built-in premium features and Liquid Glass UI. Official source from the Taurus developers.",
+      "homepage": "https://github.com/samj-exe/taurus",
+      "url": "https://raw.githubusercontent.com/samj-exe/taurus/stable/altstore-source.json"
     }
   ]
 }
