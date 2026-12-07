@@ -10,9 +10,6 @@ Everything is plain JSON served from this repo. No servers, no Workers.
 The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
 let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
 
-The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
-let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
-
 ## Add everything at once
 
 In Store open **Sources → +** and paste:
@@ -110,8 +107,10 @@ Same as above with `"type": "gitlab"`, using the project path (`group/project`) 
 - IPAs are found in a release's asset links, or as `.ipa` links in its notes (uploads). GitLab doesn't report
   file sizes, so the build asks the file's host for each one; if a size can't be read the build fails and the
   last good file is left alone.
-- Only the newest `maxReleases` releases are sized and kept. Public projects need no token; for a private one,
-  set `GITLAB_TOKEN`.
+- Only the newest `maxReleases` releases are sized and kept.
+- gitlab.com rate-limits by IP, and CI runners share IPs. A `429` is retried (waiting as long as GitLab asks, up
+  to a minute, three times). If it keeps happening, or the project is private, add a GitLab access token with the
+  `read_api` scope as a repository secret named `GITLAB_TOKEN` (locally: set the `GITLAB_TOKEN` environment variable).
 
 ## What gets added
 
@@ -132,12 +131,6 @@ This is a small list I stand behind, so additions are reviewed by hand and I may
 
 Versions follow [Conventional Commits](https://www.conventionalcommits.org): `feat:` bumps the minor,
 `feat!:` the major, anything else the patch.
-
-## Roadmap
-
-**Custom catalogs (planned, not built yet).** Pick sources from this list, add your own, and get a single URL
-for your own catalog. The default `store.json` stays curated; catalogs are for everything else. Ideas and
-feedback are welcome in the issues.
 
 ## Roadmap
 
@@ -172,4 +165,3 @@ If `main` is protected, allow `github-actions[bot]` to push to it, since *Update
 ## License
 
 [MIT](LICENSE)
-

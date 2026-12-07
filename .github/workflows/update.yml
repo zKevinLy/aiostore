@@ -57,6 +57,8 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: raises gitlab.com's rate limit for `gitlab` sources. Empty is fine.
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
 
       # Never commit something CI would reject.
       - name: Validate

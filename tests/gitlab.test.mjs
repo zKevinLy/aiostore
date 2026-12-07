@@ -162,6 +162,28 @@ describe('createGitLab', () => {
     await assert.rejects(make(500).getRepo('a/b'), /GitLab 500 for \/projects\/a%2Fb$/);
   });
 
+  it('retries a 429, waiting as long as GitLab asks', async () => {
+    const replies = [
+      { ok: false, status: 429, headers: headers({ 'retry-after': '7' }) },
+      { ok: false, status: 429, headers: headers({}) },
+      { ok: true, status: 200, json: async () => ({ description: 'ok', web_url: WEB, avatar_url: 'a' }) },
+    ];
+    const waits = [];
+    const client = createGitLab({ fetchImpl: async () => replies.shift(), sleep: async (ms) => waits.push(ms) });
+    assert.equal((await client.getRepo('a/b')).description, 'ok');
+    assert.deepEqual(waits, [7000, 10000]); // the header's 7s, then the 10s back-off
+  });
+
+  it('caps the wait at a minute and gives up after the retries', async () => {
+    const waits = [];
+    const client = createGitLab({
+      fetchImpl: async () => ({ ok: false, status: 429, headers: headers({ 'retry-after': '600' }) }),
+      sleep: async (ms) => waits.push(ms),
+    });
+    await assert.rejects(client.getRepo('a/b'), /GitLab 429 .*rate limited; set GITLAB_TOKEN/);
+    assert.deepEqual(waits, [60000, 60000, 60000]);
+  });
+
   it('feeds buildSource like a GitHub repo does', async () => {
     const url = `${PKG}/new`;
     const fetchImpl = fakeFetch({

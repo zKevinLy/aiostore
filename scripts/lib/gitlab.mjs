@@ -41,24 +41,43 @@ export function ipaCandidates(release, webUrl) {
   return [...found].map(([url, name]) => ({ name, url }));
 }
 
-export function createGitLab({ token, fetchImpl = fetch, apiBase = API } = {}) {
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createGitLab({
+  token,
+  fetchImpl = fetch,
+  apiBase = API,
+  sleep = wait, // injectable so tests don't really wait
+  retries = 3, // how many times to retry a 429
+} = {}) {
   const headers = { ...UA, ...(token ? { 'PRIVATE-TOKEN': token } : {}) };
   const webBase = new URL(apiBase).origin;
 
   async function request(route) {
-    const response = await fetchImpl(`${apiBase}${route}`, { headers });
-    if (!response.ok) {
-      const hint =
-        response.status === 401 || response.status === 403
-          ? ' (private project? set GITLAB_TOKEN)'
-          : response.status === 404
-            ? ' (does the project exist, and is it public?)'
-            : response.status === 429
-              ? ' (rate limited)'
-              : '';
-      throw new Error(`GitLab ${response.status} for ${route}${hint}`);
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetchImpl(`${apiBase}${route}`, { headers });
+
+      // gitlab.com throttles by IP, and CI runners share IPs. Wait as long as it asks (at most
+      // a minute) or back off 5s, 10s, 20s, then give up with a message.
+      if (response.status === 429 && attempt < retries) {
+        const asked = Number(response.headers?.get('retry-after'));
+        await sleep(Math.min(asked > 0 ? asked : 5 * 2 ** attempt, 60) * 1000);
+        continue;
+      }
+
+      if (!response.ok) {
+        const hint =
+          response.status === 401 || response.status === 403
+            ? ' (private project? set GITLAB_TOKEN)'
+            : response.status === 404
+              ? ' (does the project exist, and is it public?)'
+              : response.status === 429
+                ? ' (rate limited; set GITLAB_TOKEN to get a higher limit)'
+                : '';
+        throw new Error(`GitLab ${response.status} for ${route}${hint}`);
+      }
+      return response.json();
     }
-    return response.json();
   }
 
   /** The file's size in bytes. GitLab's API doesn't report it, so ask the file's host. */
