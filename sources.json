@@ -56,11 +56,20 @@
     },
     {
       "id": "taurus",
-      "type": "external",
+      "type": "gitlab",
       "name": "Taurus",
-      "description": "Official iOS builds, published by the Taurus developers.",
+      "description": "Spotify tweak with a Liquid Glass UI and built-in Premium. Generated from GitLab releases.",
       "homepage": "https://gitlab.com/taurustweak/taurus",
-      "url": "https://gitlab.com/taurustweak/taurus/-/raw/main/altstore-source.json"
+      "repo": "taurustweak/taurus",
+      "tagPattern": "^[vV]?(\\d+(?:\\.\\d+)+)$",
+      "app": {
+        "name": "Taurus",
+        "bundleIdentifier": "com.spotify.client",
+        "developerName": "Taurus",
+        "subtitle": "Spotify tweak",
+        "iconURL": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Spotify_App_Logo.svg/960px-Spotify_App_Logo.svg.png",
+        "category": "entertainment"
+      }
     }
   ]
 }

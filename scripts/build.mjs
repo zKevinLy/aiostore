@@ -1,5 +1,5 @@
 // Builds everything derived from sources.json (the one master list):
-//   sources/<id>.json   a snapshot of every source: generated from GitHub releases for
+//   sources/<id>.json   a snapshot of every source: generated from GitHub or GitLab releases for
 //                       `github` entries, mirrored from the developer's URL for `external` ones
 //   store.json          all of those merged into the single source you add to Store
 //   README.md           the table between the sources markers
@@ -14,8 +14,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STORE_FILE, buildStore } from './lib/aggregate.mjs';
-import { buildSource } from './lib/store.mjs';
+import { DEFAULT_MAX_RELEASES, buildSource } from './lib/store.mjs';
 import { createGitHub } from './lib/github.mjs';
+import { createGitLab } from './lib/gitlab.mjs';
 import { loadManifest } from './lib/manifest.mjs';
 import { applyTable, renderTable, serialize } from './lib/render.mjs';
 
@@ -62,6 +63,7 @@ export async function readSnapshots(manifest, root) {
 export async function build({
   root = ROOT,
   github = createGitHub({ token: process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN }),
+  gitlab = createGitLab({ token: process.env.GITLAB_TOKEN }),
   fetchImpl = fetch,
   only = null,
   offline = false,
@@ -84,7 +86,16 @@ export async function build({
     for (const source of manifest.sources.filter((s) => !only || s.id === only)) {
       try {
         let snapshot;
-        if (source.type === 'github') {
+        if (source.type === 'gitlab') {
+          const [repoInfo, releases] = await Promise.all([
+            gitlab.getRepo(source.repo),
+            gitlab.getReleases(source.repo, {
+              limit: source.maxReleases ?? DEFAULT_MAX_RELEASES,
+              includePrereleases: source.includePrereleases ?? false,
+            }),
+          ]);
+          snapshot = buildSource(manifest, source, repoInfo, releases);
+        } else if (source.type === 'github') {
           const [repoInfo, releases] = await Promise.all([
             github.getRepo(source.repo),
             github.getReleases(source.repo),

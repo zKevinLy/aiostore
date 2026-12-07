@@ -223,4 +223,46 @@ describe('the committed repo', () => {
     const { errors } = await validate(REPO_ROOT);
     assert.deepEqual(errors, []);
   });
+
+  it('generates a source for a gitlab entry from the gitlab client only', async () => {
+    const manifest = structuredClone(testManifest);
+    manifest.sources.push({
+      id: 'taurus',
+      type: 'gitlab',
+      name: 'Taurus',
+      description: 'A GitLab app.',
+      repo: 'taurustweak/taurus',
+      app: { name: 'Taurus', bundleIdentifier: 'com.example.taurus', iconURL: 'https://example.com/i.png' },
+    });
+    await writeFile(path.join(root, 'sources.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+
+    const calls = [];
+    const gitlab = {
+      getRepo: async (repo) => (calls.push(['repo', repo]), { description: 'x', html_url: 'https://gitlab.com/taurustweak/taurus', owner: {} }),
+      getReleases: async (repo, options) => (
+        calls.push(['releases', repo, options]),
+        [{
+          tag_name: 'v2.0.0',
+          draft: false,
+          prerelease: false,
+          published_at: '2026-11-08T08:00:00Z',
+          created_at: '2026-11-08T08:00:00Z',
+          body: '',
+          assets: [{ name: 'Taurus.ipa', state: 'uploaded', size: 123, browser_download_url: 'https://gitlab.com/f/Taurus.ipa' }],
+        }]
+      ),
+    };
+
+    const github = fakeGitHub();
+    const result = await build({ root, github, gitlab, fetchImpl: fakeFetch(), log: quiet });
+
+    assert.deepEqual(result.failed, []);
+    assert.deepEqual(calls, [['repo', 'taurustweak/taurus'], ['releases', 'taurustweak/taurus', { limit: 10, includePrereleases: false }]]);
+    assert.equal(github.calls.some(([, repo]) => repo === 'taurustweak/taurus'), false);
+    const snapshot = JSON.parse(await read('sources/taurus.json'));
+    assert.equal(snapshot.apps[0].versions[0].downloadURL, 'https://gitlab.com/f/Taurus.ipa');
+    assert.match(await read('README.md'), /\| \[Taurus\]\(https:\/\/gitlab\.com\/taurustweak\/taurus\) \|[^\n]*\| Generated \|/);
+    assert.ok(JSON.parse(await read('store.json')).apps.some((app) => app.bundleIdentifier === 'com.example.taurus'));
+    assert.deepEqual((await validate(root)).errors, []);
+  });
 });

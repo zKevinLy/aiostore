@@ -23,6 +23,14 @@ const valid = () => ({
       repo: 'owner/app',
       app: { name: 'App', bundleIdentifier: 'com.example.app' },
     },
+    {
+      id: 'gl',
+      type: 'gitlab',
+      name: 'GL',
+      description: 'A generated GitLab source.',
+      repo: 'owner/app',
+      app: { name: 'App', bundleIdentifier: 'com.example.gl', iconURL: 'https://example.com/icon.png' },
+    },
   ],
 });
 
@@ -89,6 +97,12 @@ describe('validateManifest', () => {
     manifest.sources[1].repo = 'nope';
     delete manifest.name;
     assert.equal(validateManifest(manifest).length, 3);
+  });
+
+  it('accepts gitlab sources, which need an icon', () => {
+    assert.equal(problems(() => {}), '');
+    assert.match(problems((m) => delete m.sources[2].app.iconURL), /sources\[2\] \(gl\)\.app\.iconURL is required for gitlab/);
+    assert.match(problems((m) => (m.sources[2].repo = 'nope')), /sources\[2\] \(gl\)\.repo/);
   });
 
   it('rejects an unknown type and an empty list', () => {

@@ -35,7 +35,7 @@ export function checkStoreSource(json, source) {
 
   // Generated sources are ours, so they get the full check. A mirrored external source is the
   // developer's file (possibly the older format without `versions`), so only the basics.
-  const strict = source.type === 'github';
+  const strict = source.type !== 'external';
 
   need(json.name, 'missing name');
   if (strict) need(json.identifier, 'missing identifier');

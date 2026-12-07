@@ -7,8 +7,10 @@ export const TABLE_END = '<!-- sources:end -->';
 
 export const serialize = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
+const HOSTS = { github: 'https://github.com', gitlab: 'https://gitlab.com' };
+
 const homepageOf = (source) =>
-  source.homepage ?? (source.type === 'github' ? `https://github.com/${source.repo}` : undefined);
+  source.homepage ?? (HOSTS[source.type] ? `${HOSTS[source.type]}/${source.repo}` : undefined);
 
 const cell = (text) => text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
@@ -17,7 +19,7 @@ export function renderTable(manifest) {
   const rows = manifest.sources.map((source) => {
     const homepage = homepageOf(source);
     const name = homepage ? `[${cell(source.name)}](${homepage})` : cell(source.name);
-    const kind = source.type === 'github' ? 'Generated' : 'External';
+    const kind = source.type === 'external' ? 'External' : 'Generated';
     return `| ${name} | ${cell(source.description)} | ${kind} | \`${sourceUrl(manifest, source)}\` |`;
   });
 

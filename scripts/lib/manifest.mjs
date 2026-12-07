@@ -120,10 +120,14 @@ export function validateManifest(manifest) {
 
     if (source.type === 'external') {
       if (!isHttps(source.url)) errors.push(`${where}.url must be an https URL`);
-    } else if (source.type === 'github') {
+    } else if (source.type === 'github' || source.type === 'gitlab') {
       validateGithubSource(source, where, errors);
+      // GitLab projects have no reliable avatar to fall back on, so the icon is required.
+      if (source.type === 'gitlab' && !isHttps(source.app?.iconURL)) {
+        errors.push(`${where}.app.iconURL is required for gitlab sources (an https URL)`);
+      }
     } else {
-      errors.push(`${where}.type must be "external" or "github"`);
+      errors.push(`${where}.type must be "external", "github" or "gitlab"`);
     }
   });
 

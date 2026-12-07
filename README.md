@@ -7,6 +7,9 @@ releases, this repo **generates** a source automatically and keeps it up to date
 
 Everything is plain JSON served from this repo. No servers, no Workers.
 
+The default list is **curated**: every source in it was added and reviewed by hand. Longer term, the plan is to
+let you build your own custom catalogs from any mix of sources (see the [roadmap](#roadmap)).
+
 ## Add everything at once
 
 In Store open **Sources → +** and paste:
@@ -30,7 +33,7 @@ Prefer to add them one by one? Copy a URL, then in Store open **Sources → +** 
 | [Spotube](https://spotube.cc) | Open-source, plugin-powered music streaming app. Official iOS builds, generated from GitHub releases. | Generated | `https://raw.githubusercontent.com/zKevinLy/aiostore/main/sources/spotube.json` |
 | [Nuvio](https://github.com/NuvioMedia/NuvioMobile) | Free, open-source media app. Official iOS builds, published by the Nuvio developers. | External | `https://raw.githubusercontent.com/NuvioMedia/NuvioMobile/refs/heads/cmp-rewrite/store.json` |
 | [YTKACE](https://github.com/itzzace/ytkace) | YouTube enhancer for iOS with SponsorBlock, background playback and downloads. Generated from GitHub releases. | Generated | `https://raw.githubusercontent.com/zKevinLy/aiostore/main/sources/ytkace.json` |
-| [Taurus](https://gitlab.com/taurustweak/taurus) | Official iOS builds, published by the Taurus developers. | External | `https://gitlab.com/taurustweak/taurus/-/raw/main/altstore-source.json` |
+| [Taurus](https://gitlab.com/taurustweak/taurus) | Spotify tweak with a Liquid Glass UI and built-in Premium. Generated from GitLab releases. | Generated | `https://raw.githubusercontent.com/zKevinLy/aiostore/main/sources/taurus.json` |
 <!-- sources:end -->
 
 Prefer a URL that only changes when a release is cut? Every release also attaches the files, e.g.
@@ -96,16 +99,42 @@ one each device can run:
 If no release matches your rules, the build fails with a message instead of publishing an empty source, and the
 last good file is left alone.
 
+### A GitLab project that attaches IPAs to its releases
+
+Same as above with `"type": "gitlab"`, using the project path (`group/project`) as `repo`. Differences:
+
+- `app.iconURL` is **required**, since GitLab projects have no avatar to fall back on.
+- IPAs are found in a release's asset links, or as `.ipa` links in its notes (uploads). GitLab doesn't report
+  file sizes, so the build asks the file's host for each one; if a size can't be read the build fails and the
+  last good file is left alone.
+- Only the newest `maxReleases` releases are sized and kept. Public projects need no token; for a private one,
+  set `GITLAB_TOKEN`.
+
+## What gets added
+
+This is a small list I stand behind, so additions are reviewed by hand and I may decline ones I can't vet.
+
+- **One app on GitHub or GitLab:** open a PR with a `github` or `gitlab` entry. It tracks the app's own releases, which keeps it easy to review.
+- **A developer's own source:** an `external` entry is fine when it comes from the app's developers.
+- **Large third-party collections:** sources that bundle dozens of apps, add apps automatically, or push their own
+  news and notifications aren't a fit for the default list. They'll belong in a custom catalog (below) once that exists.
+
 ## How it works
 
 | Workflow                                              | When                                         | What it does                                                                 |
 | ----------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
 | [CI](.github/workflows/ci.yml)                        | Every push and PR                            | Runs the tests and `validate`. On `main`, cuts a release.                    |
-| [Update sources](.github/workflows/update.yml)        | Every 6 hours, on demand, when `sources.json` changes | Regenerates every `github` source, re-mirrors every `external` one into `sources/`, rebuilds `store.json`, commits changes, cuts a release. |
+| [Update sources](.github/workflows/update.yml)        | Every 6 hours, on demand, when `sources.json` changes | Regenerates every `github` and `gitlab` source, re-mirrors every `external` one into `sources/`, rebuilds `store.json`, commits changes, cuts a release. |
 | [Release](.github/workflows/release.yml)              | Called by the two above                      | Tags the next `vX.Y.Z` and attaches every JSON file plus a zip to a GitHub Release. |
 
 Versions follow [Conventional Commits](https://www.conventionalcommits.org): `feat:` bumps the minor,
 `feat!:` the major, anything else the patch.
+
+## Roadmap
+
+**Custom catalogs (planned, not built yet).** Pick sources from this list, add your own, and get a single URL
+for your own catalog. The default `store.json` stays curated; catalogs are for everything else. Ideas and
+feedback are welcome in the issues.
 
 ## Develop
 
